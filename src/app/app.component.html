@@ -1,0 +1,788 @@
+<div class="page page--workspace" [class.page--desktop]="isDesktopApp">
+  @if (!isDesktopApp) {
+    <header class="panel workspace-toolbar">
+      <div class="toolbar">
+        <div class="toolbar__row">
+          <div class="toolbar__group toolbar__group--actions">
+            <label class="file-picker file-picker--button button button--secondary">
+              <input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple (change)="onFileSelected($event)" />
+              <span>ファイル選択</span>
+            </label>
+            <button type="button" class="button button--secondary" (click)="loadSample()">サンプルを読み込む</button>
+            <label class="file-picker file-picker--button button button--secondary">
+              <input type="file" accept=".json,application/json" (change)="onViewPresetFileSelected($event)" />
+              <span>表示プリセット ファイル選択</span>
+            </label>
+            <button
+              type="button"
+              class="button button--ghost button--toolbar-right button--icon-settings"
+              (click)="toggleConfigurationDrawer()"
+              title="表示設定"
+              aria-label="表示設定">
+              <span aria-hidden="true">⚙</span>
+            </button>
+            <button
+              type="button"
+              class="button button--ghost button--icon-help"
+              (click)="toggleSettingsDrawer()"
+              title="使い方"
+              aria-label="使い方">
+              <span aria-hidden="true">?</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+  }
+
+  @if (warningMessages().length > 0) {
+    <section class="message-box message-box--warning">
+      <h2>警告</h2>
+      <ul>
+        @for (message of warningMessages(); track message) {
+          <li>{{ message }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (errorMessages().length > 0) {
+    <section class="message-box message-box--error">
+      <h2>エラー</h2>
+      <ul>
+        @for (message of errorMessages(); track message) {
+          <li>{{ message }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="panel panel--chart panel--chart-workspace">
+    @if (hasTasks()) {
+      <div class="chart-toolbar" aria-label="ガントチャート操作">
+        <div class="chart-toolbar__controls">
+          <label class="toolbar-compact-field toolbar-compact-field--select toolbar-compact-field--preset-select">
+            <span>表示プリセット</span>
+            <select
+              [ngModel]="selectedViewPresetId()"
+              (ngModelChange)="onSelectedViewPresetIdChanged($event ?? '')"
+              [disabled]="!hasViewPresets()"
+              aria-label="表示プリセット">
+              @for (preset of viewPresetDefinitions(); track preset.id) {
+                <option [ngValue]="preset.id">{{ preset.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="toolbar-compact-field toolbar-compact-field--unit toolbar-compact-field--select">
+            <span>表示</span>
+            <select [ngModel]="currentViewMode()" (ngModelChange)="onViewModeChanged($event)">
+              @for (mode of viewModes; track mode) {
+                <option [ngValue]="mode">{{ viewModeLabels[mode] }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="toolbar-compact-field toolbar-compact-field--period" role="group" aria-label="表示期間">
+            <span>期間</span>
+            <input
+              type="date"
+              [ngModel]="displayStartDate()"
+              (ngModelChange)="onDisplayStartDateChanged($event)"
+              aria-label="表示期間の開始日" />
+            <span class="toolbar-compact-field__separator" aria-hidden="true">～</span>
+            <input
+              type="date"
+              [ngModel]="displayEndDate()"
+              (ngModelChange)="onDisplayEndDateChanged($event)"
+              aria-label="表示期間の終了日" />
+          </div>
+
+          <label class="toolbar-compact-field toolbar-compact-field--date">
+            <span>基準日</span>
+            <input type="date" [ngModel]="referenceDate()" (ngModelChange)="onReferenceDateChanged($event)" />
+          </label>
+
+        </div>
+
+        <div class="chart-toolbar__actions">
+          <button
+            type="button"
+            class="chart-icon-button chart-icon-button--save"
+            (click)="saveCurrentTasksAsDocument()"
+            [disabled]="!hasTasks()"
+            title="上書き保存"
+            aria-label="上書き保存">
+            <span aria-hidden="true">💾</span>
+          </button>
+          <button
+            type="button"
+            class="chart-icon-button chart-icon-button--svg-download"
+            (click)="downloadGanttAsSvg()"
+            [disabled]="!hasTasks()"
+            title="SVGエクスポート"
+            aria-label="SVGエクスポート">
+            <span aria-hidden="true">🖼</span>
+          </button>
+          <button
+            type="button"
+            class="chart-icon-button chart-icon-button--toggle"
+            [class.chart-icon-button--active]="showTaskDetailBar()"
+            (click)="onShowTaskDetailBarChanged(!showTaskDetailBar())"
+            [attr.title]="showTaskDetailBar() ? '詳細バー表示: ON' : '詳細バー表示: OFF'"
+            [attr.aria-label]="showTaskDetailBar() ? '詳細バー表示: ON' : '詳細バー表示: OFF'">
+            <span aria-hidden="true">ℹ</span>
+          </button>
+          <button
+            type="button"
+            class="chart-icon-button"
+            (click)="scrollToReferenceDate()"
+            [disabled]="!hasTasks()"
+            title="基準日へ移動"
+            aria-label="基準日へ移動">
+            <span aria-hidden="true">◎</span>
+          </button>
+          <button
+            type="button"
+            class="chart-icon-button chart-icon-button--toggle"
+            [class.chart-icon-button--active]="readonlyMode()"
+            (click)="onReadonlyChanged(!readonlyMode())"
+            [attr.title]="readonlyMode() ? '読み取り専用: ON' : '読み取り専用: OFF'"
+            [attr.aria-label]="readonlyMode() ? '読み取り専用: ON' : '読み取り専用: OFF'">
+            <span aria-hidden="true">🔒</span>
+          </button>
+          <button
+            type="button"
+            class="chart-icon-button chart-icon-button--toggle chart-icon-button--progress-toggle"
+            [class.chart-icon-button--active]="showProgressLine()"
+            [class.chart-icon-button--progress-active]="showProgressLine()"
+            (click)="onShowProgressLineChanged(!showProgressLine())"
+            [attr.title]="showProgressLine() ? 'イナズマ線表示: ON' : 'イナズマ線表示: OFF'"
+            [attr.aria-label]="showProgressLine() ? 'イナズマ線表示: ON' : 'イナズマ線表示: OFF'">
+            <span aria-hidden="true">⚡</span>
+          </button>
+          <button
+            type="button"
+            class="chart-icon-button chart-icon-button--toggle"
+            [class.chart-icon-button--active]="showReferenceDateMarker()"
+            (click)="onShowReferenceDateMarkerChanged(!showReferenceDateMarker())"
+            [attr.title]="showReferenceDateMarker() ? '基準日表示: ON' : '基準日表示: OFF'"
+            [attr.aria-label]="showReferenceDateMarker() ? '基準日表示: ON' : '基準日表示: OFF'">
+            <span aria-hidden="true">📍</span>
+          </button>
+        </div>
+      </div>
+
+      @if (dateControlErrorMessage()) {
+        <p class="toolbar-inline-error toolbar-inline-error--chart">{{ dateControlErrorMessage() }}</p>
+      }
+
+      @if (taskPresentationMode() === 'customer' && !hasVisibleChartTasks()) {
+        <p class="toolbar-inline-info toolbar-inline-info--chart">現在の表示条件では表示対象のタスクがありません。表示プリセットを切り替えるか、表示設定を見直してください。</p>
+      }
+
+      @if (visibleSelectedTaskDetail(); as detail) {
+        <section class="task-detail-bar" aria-label="選択タスク詳細">
+          <div class="task-detail-bar__header">
+            <div class="task-detail-bar__title-group">
+              <strong
+                class="task-detail-bar__title task-detail-bar__title--editable"
+                tabindex="0"
+                title="左ペインでダブルクリックまたは F2 キーで名称を編集"
+                (keydown)="onTaskTitleKeydown($event)">{{ selectedTask()?.name }}</strong>
+              <span class="task-detail-bar__task-id">ID: {{ detail.taskId }}</span>
+            </div>
+            <button type="button" class="task-detail-bar__close" (click)="clearTaskSelection()" aria-label="選択を解除">×</button>
+          </div>
+
+          <div class="task-detail-bar__chips">
+            <span class="task-detail-chip"><span>種別</span><strong>{{ detail.taskTypeLabel }}</strong></span>
+            <span class="task-detail-chip"><span>期間</span><strong>{{ detail.period }}</strong></span>
+            <span class="task-detail-chip"><span>進捗</span><strong>{{ detail.progress }}</strong></span>
+            <span class="task-detail-chip"><span>工数</span><strong>{{ detail.effort }}</strong></span>
+            <span class="task-detail-chip"><span>担当者</span><strong>{{ detail.assignee }}</strong></span>
+            <span class="task-detail-chip"><span>先行</span><strong>{{ detail.predecessors }}</strong></span>
+            <span class="task-detail-chip"><span>後続</span><strong>{{ detail.successors }}</strong></span>
+            <span class="task-detail-chip"><span>表示色</span><strong>{{ detail.displayClass }}</strong></span>
+          </div>
+
+          @if (detail.note) {
+            <div class="task-detail-bar__note">
+              <span>備考</span>
+              <p>{{ detail.note }}</p>
+            </div>
+          }
+        </section>
+      }
+    }
+
+    @if (!hasTasks()) {
+      <div class="empty-state">
+        まだタスクがありません。ファイル選択またはサンプル読み込みを実行してください。CSV / Excel（.xlsx）を読み込めます。Excel に複数シートがある場合は、タスクシートと必要に応じて表示プリセットシートを選択できます。複数ファイルを同時に選択すると、1 つのガントチャートへまとめて表示できます。
+      </div>
+    }
+
+    <div class="gantt-layout gantt-host-shell" [class.gantt-layout--hidden]="!hasTasks()">
+      <aside class="section-panel section-panel--overlay" [style.width.px]="sectionColumnWidth()">
+        <div class="section-panel__header" [style.height.px]="syncedSectionHeaderHeight()">
+          <div class="section-panel__header-row">
+            <span class="section-panel__header-id">ID</span>
+            <span class="section-panel__header-name">タスク</span>
+          </div>
+        </div>
+
+        <div class="section-panel__body" [style.height.px]="leftPanelBodyHeight()">
+          @for (row of leftPanelTaskRows(); track row.key) {
+            <div
+              class="section-panel__task-row"
+              [style.top.px]="row.topPx"
+              [style.height.px]="row.heightPx"
+              [class.section-panel__task-row--selected]="row.isSelected"
+              [class.section-panel__task-row--dragging]="leftTreeDraggingTaskId() === row.taskId"
+              [class.section-panel__task-row--drop-target]="leftTreeDropTargetTaskId() === row.taskId"
+              (click)="row.taskId ? selectTaskRow(row.taskId) : null">
+              <div class="section-panel__task-cell">
+                <span class="section-panel__task-id" [attr.title]="row.taskDisplayId || null">{{ row.taskDisplayId }}</span>
+                <div class="section-panel__task-name-cell">
+                  <div class="section-panel__task-cell-inner" [style.padding-left.px]="resolveSectionTaskIndentPx(row.hierarchyDepth)">
+                    @if (row.hasChildren) {
+                      <button
+                        type="button"
+                        class="section-panel__task-toggle"
+                        [attr.aria-label]="row.isExpanded ? row.taskName + ' を折りたたむ' : row.taskName + ' を展開する'"
+                        (click)="toggleTaskExpanded(row.taskId ?? '', $event)">
+                        <span aria-hidden="true">{{ row.isExpanded ? '▼' : '▶' }}</span>
+                      </button>
+                    } @else {
+                      <span class="section-panel__task-toggle-placeholder" aria-hidden="true"></span>
+                    }
+
+                    @if (inlineTaskNameEditMode() && row.isSelected) {
+                      <input
+                        #inlineTaskNameInput
+                        type="text"
+                        class="section-panel__task-name-input"
+                        [ngModel]="inlineTaskNameDraft()"
+                        (ngModelChange)="updateInlineTaskNameDraft($event ?? '')"
+                        (keydown)="onInlineTaskNameInputKeydown($event)"
+                        (blur)="onInlineTaskNameInputBlur()"
+                        aria-label="タスク・マイルストーン名称を編集"
+                        (click)="$event.stopPropagation()" />
+                    } @else {
+                      <button
+                        type="button"
+                        class="section-panel__task-button"
+                        [class.section-panel__task-button--selected]="row.isSelected"
+                        [attr.aria-label]="row.taskName + ' を選択'"
+                        (click)="selectTaskRow(row.taskId ?? '')"
+                        (dblclick)="onSectionPanelTaskDoubleClick(row.taskId ?? '', $event)">
+                        @if (row.taskType === 'milestone') {
+                          <span class="section-panel__task-type-marker" aria-hidden="true">◆</span>
+                        }
+                        <span class="section-panel__task-name">{{ row.taskName }}</span>
+                      </button>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </aside>
+
+      <div
+        class="section-pane-resizer"
+        [class.section-pane-resizer--dragging]="sectionPaneResizing()"
+        role="separator"
+        aria-label="左側タスクペインの幅を変更"
+        aria-orientation="vertical"
+        tabindex="0"
+        (mousedown)="startSectionPaneResize($event)"
+        (dblclick)="resetSectionPaneWidth($event)">
+        <span class="section-pane-resizer__grip" aria-hidden="true"></span>
+      </div>
+
+      <div #ganttHost class="gantt-host" (wheel)="onGanttWheel($event)"></div>
+    </div>
+  </section>
+</div>
+
+<div
+  class="sheet-selection-backdrop"
+  [class.sheet-selection-backdrop--open]="excelSheetSelectionDialogOpen()"
+  (click)="cancelExcelSheetSelection()"></div>
+
+<section
+  class="sheet-selection-dialog"
+  [class.sheet-selection-dialog--open]="excelSheetSelectionDialogOpen()"
+  aria-label="Excel シート選択"
+  aria-modal="true"
+  role="dialog">
+  <div class="sheet-selection-dialog__header">
+    <div>
+      <h2>Excel シート選択</h2>
+      <p>
+        {{ excelSheetSelectionFileName() }} に複数シートが見つかりました。
+        タスクシートを選択し、必要に応じて表示プリセットシートも指定してください。タスク一覧や表示プリセットらしい名前のシートは初期値として自動選択されます。
+      </p>
+    </div>
+  </div>
+
+  <div class="sheet-selection-dialog__body">
+    <label class="control-field">
+      <span>タスクシート</span>
+      <select
+        [ngModel]="selectedExcelSheetName()"
+        (ngModelChange)="onSelectedExcelSheetNameChanged($event ?? '')"
+        aria-label="読み込む Excel タスクシート">
+        @for (sheetName of excelSheetSelectionOptions(); track sheetName) {
+          <option [ngValue]="sheetName">{{ sheetName }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="control-field">
+      <span>表示プリセットシート</span>
+      <select
+        [ngModel]="selectedExcelViewPresetSheetName()"
+        (ngModelChange)="onSelectedExcelViewPresetSheetNameChanged($event ?? '')"
+        aria-label="読み込む Excel 表示プリセットシート">
+        <option [ngValue]="''">読み込まない</option>
+        @for (sheetName of excelSheetSelectionOptions(); track sheetName) {
+          <option [ngValue]="sheetName" [disabled]="sheetName === selectedExcelSheetName()">{{ sheetName }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <div class="sheet-selection-dialog__footer">
+    <button type="button" class="button button--secondary" (click)="cancelExcelSheetSelection()">キャンセル</button>
+    <button type="button" class="button button--primary" (click)="confirmExcelSheetSelection()" [disabled]="!selectedExcelSheetName().trim() || (selectedExcelViewPresetSheetName().trim() !== '' && selectedExcelViewPresetSheetName().trim() === selectedExcelSheetName().trim())">読み込む</button>
+  </div>
+</section>
+
+<div class="edit-backdrop" [class.edit-backdrop--open]="taskEditDrawerOpen()" (click)="closeTaskEditDrawer()"></div>
+
+<aside class="edit-drawer" [class.edit-drawer--open]="taskEditDrawerOpen()" aria-label="タスク編集パネル">
+  <div class="edit-drawer__header">
+    <div>
+      <h2>タスク編集</h2>
+      @if (selectedTask(); as task) {
+        <p>{{ task.name }} を編集します。</p>
+      } @else {
+        <p>編集するタスクを選択してください。</p>
+      }
+    </div>
+    <button type="button" class="icon-button" (click)="closeTaskEditDrawer()" aria-label="タスク編集を閉じる">×</button>
+  </div>
+
+  <div class="edit-drawer__body">
+    @if (taskEditErrorMessages().length > 0) {
+      <section class="message-box message-box--error message-box--compact">
+        <h2>入力エラー</h2>
+        <ul>
+          @for (message of taskEditErrorMessages(); track message) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <div class="edit-form-grid">
+      <label class="edit-field">
+        <span>タスクID</span>
+        <input type="text" [ngModel]="taskEditFormValue().taskId" disabled />
+      </label>
+
+      <label class="edit-field">
+        <span>種別</span>
+        <select [ngModel]="taskEditFormValue().taskType" (ngModelChange)="updateTaskEditFormValue({ taskType: $event ?? 'task' })">
+          @for (option of taskTypeOptions; track option.value) {
+            <option [ngValue]="option.value" [disabled]="!canSelectTaskEditType(option.value)">{{ option.label }}</option>
+          }
+        </select>
+        @if (selectedTaskHasChildren()) {
+          <small class="edit-field__hint">子タスクを持つタスクはマイルストーンへ変更できません。</small>
+        }
+      </label>
+
+      <label class="edit-field edit-field--full">
+        <span>依存タスク（このタスクに依存するタスクID / カンマ区切り）</span>
+        <input type="text" [ngModel]="taskEditFormValue().dependencies" (ngModelChange)="updateTaskEditFormValue({ dependencies: $event ?? '' })" />
+      </label>
+
+      <label class="edit-field edit-field--full">
+        <span>タスク名</span>
+        <input type="text" [ngModel]="taskEditFormValue().name" (ngModelChange)="updateTaskEditFormValue({ name: $event ?? '' })" />
+      </label>
+
+      <label class="edit-field">
+        <span>開始日</span>
+        <input type="date" [ngModel]="taskEditFormValue().start" (ngModelChange)="updateTaskEditFormValue({ start: $event ?? '' })" [disabled]="selectedTaskHasChildren()" />
+        @if (selectedTaskHasChildren()) {
+          <small class="edit-field__hint">親タスクの期間は子タスクから自動計算されます。</small>
+        }
+      </label>
+
+      <label class="edit-field">
+        <span>終了日</span>
+        <input type="date" [ngModel]="taskEditFormValue().end" (ngModelChange)="updateTaskEditFormValue({ end: $event ?? '' })" [disabled]="taskEditFormValue().taskType === 'milestone' || selectedTaskHasChildren()" />
+        @if (taskEditFormValue().taskType === 'milestone') {
+          <small class="edit-field__hint">マイルストーンでは開始日と同日になります。</small>
+        } @else if (selectedTaskHasChildren()) {
+          <small class="edit-field__hint">親タスクの終了日は配下タスクの最大終了日になります。</small>
+        }
+      </label>
+
+      <label class="edit-field">
+        <span>進捗</span>
+        <input type="number" min="0" max="100" [ngModel]="taskEditFormValue().progress" (ngModelChange)="updateTaskEditFormValue({ progress: +$event })" [disabled]="selectedTaskHasChildren()" />
+        @if (selectedTaskHasChildren()) {
+          <small class="edit-field__hint">子タスクを持つタスクの進捗率は手動編集できません。</small>
+        }
+      </label>
+
+      <label class="edit-field">
+        <span>工数</span>
+        <input type="number" min="0" step="0.1" [ngModel]="taskEditFormValue().effort" (ngModelChange)="updateTaskEditFormValue({ effort: $event == null ? '' : '' + $event })" />
+      </label>
+
+      <label class="edit-field">
+        <span>担当者</span>
+        <input type="text" [ngModel]="taskEditFormValue().assignee" (ngModelChange)="updateTaskEditFormValue({ assignee: $event ?? '' })" placeholder="例: 山田" />
+      </label>
+
+      <label class="edit-field">
+        <span>親タスク</span>
+        <select [ngModel]="taskEditFormValue().parentTaskId" (ngModelChange)="updateTaskEditFormValue({ parentTaskId: $event ?? '' })">
+          <option value="">なし</option>
+          @for (option of taskEditParentOptions(); track option.value) {
+            <option [ngValue]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="edit-field">
+        <span>表示色</span>
+        <select
+          class="color-select"
+          [ngModel]="taskEditFormValue().customClass"
+          (ngModelChange)="updateTaskEditFormValue({ customClass: $event ?? '' })"
+          [style.--selected-swatch]="getDisplayClassPreviewColor(taskEditFormValue().customClass)"
+          [style.--selected-text]="getDisplayClassPreviewTextColor(taskEditFormValue().customClass)">
+          @for (option of taskEditDisplayClassOptions(); track option.value) {
+            <option [ngValue]="option.value" [style.background-color]="option.previewColor" [style.color]="option.previewTextColor">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="edit-field edit-field--full">
+        <span>備考</span>
+        <textarea rows="4" [ngModel]="taskEditFormValue().note" (ngModelChange)="updateTaskEditFormValue({ note: $event ?? '' })" placeholder="補足メモを入力"></textarea>
+      </label>
+    </div>
+  </div>
+
+  <div class="edit-drawer__footer edit-drawer__footer--task-edit">
+    <button type="button" class="button button--danger" (click)="deleteSelectedTask()" [disabled]="!hasSelectedTask()">削除</button>
+    <div class="edit-drawer__footer-actions">
+      <button type="button" class="button button--secondary" (click)="closeTaskEditDrawer()">キャンセル</button>
+      <button type="button" class="button" (click)="saveTaskEdit()" [disabled]="!hasSelectedTask()">保存</button>
+    </div>
+  </div>
+</aside>
+
+
+
+<div class="task-add-backdrop" [class.task-add-backdrop--open]="taskAddDrawerOpen()" (click)="closeTaskAddDrawer()"></div>
+
+<aside class="edit-drawer task-add-drawer" [class.edit-drawer--open]="taskAddDrawerOpen()" aria-label="タスク追加パネル">
+  <div class="edit-drawer__header">
+    <div>
+      <h2>{{ taskAddFormValue().taskType === 'milestone' ? 'マイルストーン追加' : 'タスク追加' }}</h2>
+      <p>新しい{{ taskAddFormValue().taskType === 'milestone' ? 'マイルストーン' : 'タスク' }}を追加します。親タスクを指定すると階層化されます。</p>
+    </div>
+    <button type="button" class="icon-button" (click)="closeTaskAddDrawer()" aria-label="タスク追加を閉じる">×</button>
+  </div>
+
+  <div class="edit-drawer__body">
+    @if (taskAddErrorMessages().length > 0) {
+      <section class="message-box message-box--error message-box--compact">
+        <h2>入力エラー</h2>
+        <ul>
+          @for (message of taskAddErrorMessages(); track message) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <div class="edit-form-grid">
+      <label class="edit-field">
+        <span>タスクID</span>
+        <input type="text" [ngModel]="taskAddFormValue().taskId" (ngModelChange)="updateTaskAddFormValue({ taskId: $event ?? '' })" placeholder="例: T10" />
+        <small class="edit-field__hint">初期値は自動採番されますが、任意の値へ変更できます。全体で重複しない値を指定してください。</small>
+      </label>
+
+      <label class="edit-field">
+        <span>種別</span>
+        <select [ngModel]="taskAddFormValue().taskType" (ngModelChange)="updateTaskAddFormValue({ taskType: $event ?? 'task' })">
+          @for (option of taskTypeOptions; track option.value) {
+            <option [ngValue]="option.value" [disabled]="!canSelectTaskAddType(option.value)">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="edit-field edit-field--full">
+        <span>依存タスク（このタスクが依存するタスクID / カンマ区切り）</span>
+        <input type="text" [ngModel]="taskAddFormValue().dependencies" (ngModelChange)="updateTaskAddFormValue({ dependencies: $event ?? '' })" placeholder="例: T1,T2" />
+      </label>
+
+      <label class="edit-field edit-field--full">
+        <span>名称</span>
+        <input type="text" [ngModel]="taskAddFormValue().name" (ngModelChange)="updateTaskAddFormValue({ name: $event ?? '' })" [placeholder]="taskAddFormValue().taskType === 'milestone' ? '例: 要件確定' : '例: 詳細設計'" />
+      </label>
+
+      <label class="edit-field">
+        <span>開始日</span>
+        <input type="date" [ngModel]="taskAddFormValue().start" (ngModelChange)="updateTaskAddFormValue({ start: $event ?? '' })" />
+      </label>
+
+      <label class="edit-field">
+        <span>終了日</span>
+        <input type="date" [ngModel]="taskAddFormValue().end" (ngModelChange)="updateTaskAddFormValue({ end: $event ?? '' })" [disabled]="taskAddFormValue().taskType === 'milestone'" />
+        @if (taskAddFormValue().taskType === 'milestone') {
+          <small class="edit-field__hint">マイルストーンでは開始日と同日になります。</small>
+        }
+      </label>
+
+      <label class="edit-field">
+        <span>進捗</span>
+        <input type="number" min="0" max="100" [ngModel]="taskAddFormValue().progress" (ngModelChange)="updateTaskAddFormValue({ progress: +$event })" />
+        
+      </label>
+
+      <label class="edit-field">
+        <span>工数</span>
+        <input type="number" min="0" step="0.1" [ngModel]="taskAddFormValue().effort" (ngModelChange)="updateTaskAddFormValue({ effort: $event == null ? '' : '' + $event })" />
+      </label>
+
+      <label class="edit-field">
+        <span>担当者</span>
+        <input type="text" [ngModel]="taskAddFormValue().assignee" (ngModelChange)="updateTaskAddFormValue({ assignee: $event ?? '' })" placeholder="例: 山田" />
+      </label>
+
+      <label class="edit-field">
+        <span>親タスク</span>
+        <select [ngModel]="taskAddFormValue().parentTaskId" (ngModelChange)="updateTaskAddFormValue({ parentTaskId: $event ?? '' })">
+          <option value="">なし</option>
+          @for (option of taskAddParentOptions(); track option.value) {
+            <option [ngValue]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="edit-field">
+        <span>表示色</span>
+        <select
+          class="color-select"
+          [ngModel]="taskAddFormValue().customClass"
+          (ngModelChange)="updateTaskAddFormValue({ customClass: $event ?? '' })"
+          [style.--selected-swatch]="getDisplayClassPreviewColor(taskAddFormValue().customClass)"
+          [style.--selected-text]="getDisplayClassPreviewTextColor(taskAddFormValue().customClass)">
+          @for (option of taskAddDisplayClassOptions(); track option.value) {
+            <option [ngValue]="option.value" [style.background-color]="option.previewColor" [style.color]="option.previewTextColor">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="edit-field edit-field--full">
+        <span>備考</span>
+        <textarea rows="4" [ngModel]="taskAddFormValue().note" (ngModelChange)="updateTaskAddFormValue({ note: $event ?? '' })" placeholder="補足メモを入力"></textarea>
+      </label>
+    </div>
+  </div>
+
+  <div class="edit-drawer__footer">
+    <button type="button" class="button button--secondary" (click)="closeTaskAddDrawer()">キャンセル</button>
+    <button type="button" class="button" (click)="saveTaskAdd()">追加</button>
+  </div>
+</aside>
+
+<div class="settings-backdrop" [class.settings-backdrop--open]="configurationDrawerOpen()" (click)="closeConfigurationDrawer()"></div>
+
+<aside class="settings-drawer" [class.settings-drawer--open]="configurationDrawerOpen()" aria-label="表示設定パネル">
+  <div class="settings-drawer__header">
+    <div>
+      <h2>表示設定</h2>
+      <p>表示プリセットと表示条件を変更できます。</p>
+    </div>
+    <button type="button" class="icon-button" (click)="closeConfigurationDrawer()" aria-label="表示設定を閉じる">×</button>
+  </div>
+
+  <div class="settings-drawer__body">
+    <section class="drawer-section">
+      <h3>表示プリセット</h3>
+      <div class="drawer-stack">
+        <div class="drawer-meta">
+          <span>読み込んだファイル: {{ viewPresetFileName() || '未選択' }}</span>
+          <a class="sample-link" href="assets/guantt-scope-sample-view-preset.view.json" download>サンプル表示プリセット ダウンロード</a>
+        </div>
+
+        @if (viewPresetMessages().length > 0) {
+          <ul class="drawer-message-list">
+            @for (message of viewPresetMessages(); track message) {
+              <li>{{ message }}</li>
+            }
+          </ul>
+        }
+
+        <label class="control-field control-field--select">
+          <span>選択中のプリセット</span>
+          <select
+            [ngModel]="selectedViewPresetId()"
+            (ngModelChange)="onSelectedViewPresetIdChanged($event ?? '')"
+            [disabled]="!hasViewPresets()">
+            @for (preset of viewPresetDefinitions(); track preset.id) {
+              <option [ngValue]="preset.id">{{ preset.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="control-field control-field--select">
+          <span>新しいプリセット名</span>
+          <input
+            type="text"
+            [ngModel]="viewPresetDraftName()"
+            (ngModelChange)="onViewPresetDraftNameChanged($event ?? '')"
+            placeholder="例: 月次共有用" />
+        </label>
+
+        <div class="drawer-button-row">
+          <button type="button" class="button button--secondary" (click)="saveCurrentSettingsAsNewViewPreset()">新しい名前で追加</button>
+          <button type="button" class="button button--secondary" (click)="overwriteSelectedViewPresetWithCurrentSettings()" [disabled]="!selectedViewPresetId()">現在の内容で更新</button>
+          <button type="button" class="button button--danger button--danger-ghost" (click)="deleteSelectedViewPreset()" [disabled]="!canDeleteSelectedViewPreset()">このプリセットを削除</button>
+          <button type="button" class="button button--secondary" (click)="downloadViewPresetsAsJson()">表示プリセットをダウンロード</button>
+        </div>
+      </div>
+      <p class="drawer-note">表示プリセットには、表示対象、表示単位、表示期間、基準日、詳細バー表示、表示する階層、四半期起点月を保存します。</p>
+    </section>
+
+    <section class="drawer-section">
+      <h3>表示条件</h3>
+      <div class="drawer-stack">
+        <label class="control-field control-field--select">
+          <span>表示する階層</span>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            [ngModel]="customerVisibleTaskLevel()"
+            (ngModelChange)="onCustomerVisibleTaskLevelChanged($event ?? 0)"
+            aria-label="表示する階層" />
+        </label>
+
+        <label class="control-field control-field--select">
+          <span>四半期の起点月</span>
+          <select [ngModel]="quarterStartMonth()" (ngModelChange)="onQuarterStartMonthChanged($event)">
+            @for (option of quarterStartMonthOptions; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <p class="drawer-note">0 で最上位タスクのみ、1 で子タスクまで表示します。マイルストーンは常に表示します。</p>
+    </section>
+  </div>
+</aside>
+
+<div class="settings-backdrop" [class.settings-backdrop--open]="settingsDrawerOpen()" (click)="closeSettingsDrawer()"></div>
+
+<aside class="settings-drawer" [class.settings-drawer--open]="settingsDrawerOpen()" aria-label="使い方パネル">
+  <div class="settings-drawer__header">
+    <div>
+      <h2>使い方</h2>
+      <p>操作方法や入力仕様を必要なときだけ確認できます。</p>
+    </div>
+    <button type="button" class="icon-button" (click)="closeSettingsDrawer()" aria-label="使い方を閉じる">×</button>
+  </div>
+
+  <div class="settings-drawer__body">
+    <section class="drawer-section">
+      <h3>ガントチャートの見方</h3>
+      <p class="drawer-note">表示プリセット、表示単位、期間、基準日はガントチャート上部から変更できます。表示する階層と四半期の起点月は表示設定から変更できます。</p>
+    </section>
+
+    <section class="drawer-section">
+      <h3>入力補助</h3>
+      <div class="drawer-stack">
+        <a class="sample-link" href="assets/guantt-scope-sample-tasks.csv" download>サンプル CSV をダウンロード</a>
+        <a class="sample-link" href="assets/guantt-scope-sample-view-preset.view.json" download>サンプル表示プリセット ダウンロード</a>
+      </div>
+    </section>
+
+    <details class="csv-spec" open>
+      <summary>入力フォーマット（CSV / Excel 共通）</summary>
+      <p>標準形式の必須列: <code>id</code> <code>name</code> <code>start</code> <code>end</code></p>
+      <p>Lv 形式の必須列: <code>id</code>、<code>Lv1</code> 〜 <code>LvN</code> のいずれか、<code>start</code>、<code>end</code></p>
+      <p>Excel に複数シートがある場合は、タスクシートと必要に応じて表示プリセットシートを選択できます。</p>
+      <p>四半期表示では、設定の <code>四半期</code> で Q1 の開始月を変更できます。</p>
+      <p>任意列: <code>parent_id</code> <code>sort_order</code> <code>is_expanded</code> <code>type</code> <code>progress</code> <code>effort</code> <code>assignee</code> <code>note</code> <code>dependencies</code> <code>custom_class</code></p>
+      <p>Lv 形式では最も深い Lv 列の値をタスク名として扱い、上位 Lv 列から親子関係を自動構成します。依存タスクは <code>id</code> で記述します。</p>
+      <ul class="csv-spec__list">
+        <li><code>id</code>: タスクを一意に識別する ID です。</li>
+        <li><code>parent_id</code>: 親タスクの ID です。指定すると階層関係を保持できます。親タスクの期間は子タスクから自動計算されます。Lv 形式でも依存タスクや保存時の整合性のため <code>id</code> 列が必須です。</li>
+        <li><code>sort_order</code>: 同じ階層内での表示順です。小さい値ほど前に表示されます。</li>
+        <li><code>is_expanded</code>: 将来の折り畳み向けの展開状態です。未指定時は <code>true</code> として扱います。</li>
+        <li><code>name</code>: ガントチャート上に表示するタスク名です。</li>
+        <li><code>start</code>: タスクの開始日です。<code>YYYY-MM-DD</code> 形式で指定します。</li>
+        <li><code>end</code>: タスクの終了日です。<code>YYYY-MM-DD</code> 形式で指定します。</li>
+        <li><code>progress</code>: 進捗率です。0 から 100 の数値で指定します。</li>
+        <li><code>effort</code>: 工数です。0 以上の数値で指定します。小数も指定できます。</li>
+        <li><code>assignee</code>: 担当者名です。表示欄や編集フォームに反映されます。</li>
+        <li><code>note</code>: 備考です。タスクに対する補足メモを指定できます。</li>
+        <li><code>dependencies</code>: 依存するタスク ID です。複数指定する場合はカンマ区切りで指定します。</li>
+        <li><code>custom_class</code>: タスクバーに付与する表示色です。<code>青</code> や <code>緑</code> などの名前で指定できます。既存の <code>color-blue</code> や <code>phase-design</code> も読み込めます。</li>
+      </ul>
+      <pre>{{ sampleCsvPreview }}</pre>
+    </details>
+
+    <details class="csv-spec">
+      <summary>表示プリセットファイルの形式</summary>
+      <p>表示プリセットは <code>*.view.json</code> のファイルとして保存できます。Excel 保存時は別シートとしても出力されます。</p>
+      <p>必須項目: <code>schemaVersion</code> <code>presets</code></p>
+      <p>各プリセットは <code>id</code> <code>name</code> <code>settings</code> を持ち、<code>settings</code> には <code>mode</code> <code>viewMode</code> <code>showDetailPanel</code> <code>customerTaskLevel</code> <code>quarterStartMonth</code> <code>baseDate</code> を保存します。</p>
+    </details>
+  </div>
+</aside>
+
+@if (!isDesktopApp) {
+  <div class="about-dialog-backdrop" [class.about-dialog-backdrop--open]="aboutDialogOpen()" (click)="closeAboutDialog()"></div>
+
+  <section
+    class="about-dialog"
+    [class.about-dialog--open]="aboutDialogOpen()"
+    aria-label="バージョン情報"
+    aria-modal="true"
+    role="dialog">
+    <div class="about-dialog__header">
+      <div>
+        <h2>バージョン情報</h2>
+      </div>
+      <button type="button" class="icon-button" (click)="closeAboutDialog()" aria-label="バージョン情報を閉じる">×</button>
+    </div>
+
+    <div class="about-dialog__body">
+      <dl class="about-list">
+        <div class="about-list__row">
+          <dt>アプリ名</dt>
+          <dd>GuanttScope</dd>
+        </div>
+        <div class="about-list__row">
+          <dt>バージョン</dt>
+          <dd>{{ appVersion }}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+}

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="520" viewBox="0 0 1480 520" role="img" aria-label="GuanttScope の SVG 出力例">
+  <style>
+    .bg { fill: #ffffff; }
+    .frame { fill: #ffffff; stroke: #d0d7de; }
+    .header { fill: #f7f8fa; stroke: #d0d7de; }
+    .grid { stroke: #ebeff3; stroke-width: 1; }
+    .grid-strong { stroke: #d6dde5; stroke-width: 1; }
+    .row-alt { fill: #fafbfd; }
+    .txt { fill: #1f2937; font-family: "Segoe UI", "Yu Gothic UI", sans-serif; font-size: 13px; }
+    .txt-sm { fill: #6b7280; font-family: "Segoe UI", "Yu Gothic UI", sans-serif; font-size: 12px; }
+    .txt-head { fill: #111827; font-family: "Segoe UI", "Yu Gothic UI", sans-serif; font-size: 14px; font-weight: 600; }
+    .txt-bar { fill: #ffffff; font-family: "Segoe UI", "Yu Gothic UI", sans-serif; font-size: 12px; font-weight: 700; }
+    .project { fill: #475569; }
+    .green { fill: #15803d; }
+    .purple { fill: #7c3aed; }
+    .teal { fill: #0f766e; }
+    .sky { fill: #0284c7; }
+    .ms { fill: #64748b; }
+    .ref { stroke: #2563eb; stroke-width: 2; }
+    .dep { fill: none; stroke: #334155; stroke-width: 2; }
+    .lightning { fill: none; stroke: #1d4ed8; stroke-width: 2; }
+  </style>
+  <rect class="bg" x="0" y="0" width="1480" height="520"/>
+  <rect class="frame" x="0.5" y="0.5" width="1479" height="519"/>
+
+  <!-- header -->
+  <rect class="header" x="0.5" y="0.5" width="300" height="64"/>
+  <rect class="header" x="300.5" y="0.5" width="1179" height="64"/>
+  <text class="txt-head" x="12" y="40">ID</text>
+  <text class="txt-head" x="86" y="40">タスク</text>
+  <text class="txt-head" x="326" y="24">4月</text>
+  <text class="txt-head" x="865" y="24">5月</text>
+  <text class="txt-sm" x="314" y="50">1日</text>
+  <text class="txt-sm" x="386" y="50">6日</text>
+  <text class="txt-sm" x="458" y="50">11日</text>
+  <text class="txt-sm" x="530" y="50">16日</text>
+  <text class="txt-sm" x="602" y="50">21日</text>
+  <text class="txt-sm" x="674" y="50">26日</text>
+  <text class="txt-sm" x="746" y="50">1日</text>
+  <text class="txt-sm" x="818" y="50">6日</text>
+  <text class="txt-sm" x="890" y="50">11日</text>
+  <text class="txt-sm" x="962" y="50">16日</text>
+  <text class="txt-sm" x="1034" y="50">21日</text>
+  <text class="txt-sm" x="1106" y="50">26日</text>
+  <text class="txt-sm" x="1178" y="50">31日</text>
+
+  <!-- vertical separators -->
+  <line class="grid-strong" x1="58" y1="0" x2="58" y2="520"/>
+  <line class="grid-strong" x1="300" y1="0" x2="300" y2="520"/>
+  <line class="grid-strong" x1="300" y1="64" x2="300" y2="520"/>
+  <line class="grid" x1="372" y1="64" x2="372" y2="520"/>
+  <line class="grid" x1="444" y1="64" x2="444" y2="520"/>
+  <line class="grid" x1="516" y1="64" x2="516" y2="520"/>
+  <line class="grid" x1="588" y1="64" x2="588" y2="520"/>
+  <line class="grid" x1="660" y1="64" x2="660" y2="520"/>
+  <line class="grid" x1="732" y1="64" x2="732" y2="520"/>
+  <line class="grid-strong" x1="804" y1="64" x2="804" y2="520"/>
+  <line class="grid" x1="876" y1="64" x2="876" y2="520"/>
+  <line class="grid" x1="948" y1="64" x2="948" y2="520"/>
+  <line class="grid" x1="1020" y1="64" x2="1020" y2="520"/>
+  <line class="grid" x1="1092" y1="64" x2="1092" y2="520"/>
+  <line class="grid" x1="1164" y1="64" x2="1164" y2="520"/>
+  <line class="grid" x1="1236" y1="64" x2="1236" y2="520"/>
+  <line class="grid" x1="1308" y1="64" x2="1308" y2="520"/>
+  <line class="grid" x1="1380" y1="64" x2="1380" y2="520"/>
+
+  <!-- rows -->
+  <rect class="row-alt" x="0" y="64" width="1480" height="36"/>
+  <rect class="row-alt" x="0" y="136" width="1480" height="36"/>
+  <rect class="row-alt" x="0" y="208" width="1480" height="36"/>
+  <rect class="row-alt" x="0" y="280" width="1480" height="36"/>
+  <rect class="row-alt" x="0" y="352" width="1480" height="36"/>
+  <line class="grid" x1="0" y1="100" x2="1480" y2="100"/>
+  <line class="grid" x1="0" y1="136" x2="1480" y2="136"/>
+  <line class="grid" x1="0" y1="172" x2="1480" y2="172"/>
+  <line class="grid" x1="0" y1="208" x2="1480" y2="208"/>
+  <line class="grid" x1="0" y1="244" x2="1480" y2="244"/>
+  <line class="grid" x1="0" y1="280" x2="1480" y2="280"/>
+  <line class="grid" x1="0" y1="316" x2="1480" y2="316"/>
+  <line class="grid" x1="0" y1="352" x2="1480" y2="352"/>
+  <line class="grid" x1="0" y1="388" x2="1480" y2="388"/>
+  <line class="grid" x1="0" y1="424" x2="1480" y2="424"/>
+
+  <!-- left pane labels -->
+  <text class="txt" x="12" y="88">P1</text>
+  <text class="txt" x="86" y="88">▼ 基幹刷新PJ</text>
+  <text class="txt" x="12" y="124">T1</text>
+  <text class="txt" x="106" y="124">キックオフ</text>
+  <text class="txt" x="12" y="160">T2</text>
+  <text class="txt" x="106" y="160">要件定義</text>
+  <text class="txt" x="12" y="196">M1</text>
+  <text class="txt" x="86" y="196">◆</text>
+  <text class="txt" x="106" y="196">要件確定</text>
+  <text class="txt" x="12" y="232">T3</text>
+  <text class="txt" x="106" y="232">基本設計</text>
+  <text class="txt" x="12" y="304">P100</text>
+  <text class="txt" x="86" y="304">▼ 案件A</text>
+  <text class="txt" x="12" y="340">B1</text>
+  <text class="txt" x="106" y="340">現状整理</text>
+  <text class="txt" x="12" y="376">B2</text>
+  <text class="txt" x="106" y="376">移行設計</text>
+  <text class="txt" x="12" y="412">BM1</text>
+  <text class="txt" x="86" y="412">◆</text>
+  <text class="txt" x="106" y="412">設計承認</text>
+
+  <!-- reference date -->
+  <line class="ref" x1="1236" y1="64" x2="1236" y2="520"/>
+
+  <!-- gantt bars -->
+  <rect class="project" x="312" y="72" width="1048" height="22" rx="4"/>
+  <text class="txt-bar" x="792" y="87">基幹刷新PJ</text>
+
+  <rect class="green" x="348" y="108" width="156" height="22" rx="4"/>
+  <text class="txt-bar" x="406" y="123">キックオフ</text>
+
+  <rect class="green" x="420" y="144" width="324" height="22" rx="4"/>
+  <rect x="420" y="144" width="324" height="22" rx="4" fill="#ffffff" opacity="0.18"/>
+  <text class="txt-bar" x="548" y="159">要件定義</text>
+
+  <path class="dep" d="M744 155 C760 155, 760 184, 780 184"/>
+  <polygon class="ms" points="804,184 814,194 804,204 794,194"/>
+  <text class="txt" x="826" y="198">要件確定</text>
+
+  <path class="dep" d="M814 194 C830 194, 830 219, 846 219"/>
+  <rect class="purple" x="846" y="216" width="430" height="22" rx="4"/>
+  <rect x="846" y="216" width="301" height="22" rx="4" fill="#ffffff" opacity="0.18"/>
+  <text class="txt-bar" x="1029" y="231">基本設計</text>
+
+  <rect class="teal" x="348" y="288" width="408" height="22" rx="4"/>
+  <text class="txt-bar" x="524" y="303">案件A</text>
+
+  <rect class="green" x="348" y="324" width="348" height="22" rx="4"/>
+  <rect x="348" y="324" width="278" height="22" rx="4" fill="#ffffff" opacity="0.18"/>
+  <text class="txt-bar" x="498" y="339">現状整理</text>
+
+  <path class="dep" d="M696 335 C728 335, 728 363, 744 363"/>
+  <rect class="purple" x="744" y="360" width="430" height="22" rx="4"/>
+  <rect x="744" y="360" width="236" height="22" rx="4" fill="#ffffff" opacity="0.18"/>
+  <text class="txt-bar" x="924" y="375">移行設計</text>
+
+  <path class="dep" d="M1174 371 C1204 371, 1204 400, 1240 400"/>
+  <polygon class="ms" points="1272,390 1282,400 1272,410 1262,400"/>
+  <text class="txt" x="1298" y="404">設計承認</text>
+
+  <!-- progress line -->
+  <polyline class="lightning" points="504,119 744,155 980,227 626,335 980,371"/>
+</svg>

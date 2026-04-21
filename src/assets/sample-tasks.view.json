@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "defaultPresetId": "customer-monthly",
+  "presets": [
+    {
+      "id": "management-standard",
+      "name": "全体表示（標準）",
+      "settings": {
+        "mode": "management",
+        "viewMode": "Week",
+        "showDetailPanel": true,
+        "customerTaskLevel": 1,
+        "quarterStartMonth": 4,
+        "baseDate": "2026-04-01"
+      }
+    },
+    {
+      "id": "customer-monthly",
+      "name": "月次共有用",
+      "settings": {
+        "mode": "customer",
+        "viewMode": "Month",
+        "showDetailPanel": false,
+        "customerTaskLevel": 0,
+        "quarterStartMonth": 4,
+        "baseDate": "2026-04-01"
+      }
+    },
+    {
+      "id": "customer-biweekly",
+      "name": "2週間共有用",
+      "settings": {
+        "mode": "customer",
+        "viewMode": "TwoWeek",
+        "showDetailPanel": false,
+        "customerTaskLevel": 1,
+        "quarterStartMonth": 4,
+        "baseDate": "2026-04-01"
+      }
+    }
+  ]
+}

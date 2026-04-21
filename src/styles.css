@@ -1,0 +1,199 @@
+@import "frappe-gantt";
+
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  background: #f4f7fb;
+  color: #1f2937;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #eef3f9;
+}
+
+body {
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: #2563eb;
+}
+
+.phase-planning .bar,
+.bar.phase-planning {
+  fill: #2563eb;
+}
+
+.phase-design .bar,
+.bar.phase-design {
+  fill: #7c3aed;
+}
+
+.phase-build .bar,
+.bar.phase-build {
+  fill: #0f766e;
+}
+
+.phase-test .bar,
+.bar.phase-test {
+  fill: #ea580c;
+}
+
+.project-header .bar,
+.bar.project-header,
+.section-header .bar,
+.bar.section-header {
+  fill: #334155;
+}
+
+.project-header .bar-progress,
+.bar-progress.project-header,
+.section-header .bar-progress,
+.bar-progress.section-header {
+  fill: #334155;
+}
+
+.project-header .bar-label,
+.bar-label.project-header,
+.section-header .bar-label,
+.bar-label.section-header {
+  fill: #ffffff;
+  font-weight: 700;
+}
+
+.project-header .handle-group,
+.project-header .resize-start,
+.project-header .resize-end,
+.project-header .progress-handle,
+.section-header .handle-group,
+.section-header .resize-start,
+.section-header .resize-end,
+.section-header .progress-handle {
+  display: none;
+}
+
+.gantt-container .reference-highlight {
+  position: absolute;
+  width: 2px;
+  background: #dc2626;
+  z-index: 999;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+
+.gantt-container .reference-date-badge {
+  position: absolute;
+  top: 6px;
+  padding: 3px 8px;
+  border: 1px solid #dc2626;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  z-index: 1001;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.gantt .current-highlight,
+.gantt .current-ball-highlight,
+.gantt .today-highlight {
+  display: none !important;
+}
+
+
+.section-panel,
+.section-panel * {
+  pointer-events: none;
+  user-select: none;
+}
+
+.gantt-host {
+  isolation: isolate;
+}
+
+.gantt-host svg {
+  display: block;
+}
+
+.gantt .handle.left,
+.gantt .handle.right {
+  fill: rgba(15, 23, 42, 0.14);
+  opacity: 0.3;
+}
+
+.gantt .bar-wrapper:hover .handle.left,
+.gantt .bar-wrapper:hover .handle.right,
+.gantt .handle.left.active,
+.gantt .handle.right.active {
+  opacity: 0.5 !important;
+}
+
+.gantt .handle.progress {
+  opacity: 0.35;
+}
+
+.gantt .bar-wrapper:hover .handle.progress,
+.gantt .handle.progress.active {
+  opacity: 0.55 !important;
+}
+
+
+.gantt .bar-label {
+  fill: #ffffff;
+  font-weight: 600;
+}
+
+.gantt .bar-wrapper.milestone-wrapper {
+  pointer-events: all;
+}
+
+.gantt .bar-wrapper.milestone-wrapper .bar,
+.gantt .bar-wrapper.milestone-wrapper .bar-progress {
+  fill: transparent !important;
+  stroke: transparent !important;
+  fill-opacity: 0 !important;
+  stroke-opacity: 0 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+
+/* Windows ライクな配色へ寄せるための全体トーン調整です。 */
+:root {
+  background: #f3f3f3;
+  color: #1f1f1f;
+}
+
+html,
+body {
+  background: #f3f3f3;
+}
+
+body {
+  color: #1f1f1f;
+}
+
+a {
+  color: #0f6cbd;
+}

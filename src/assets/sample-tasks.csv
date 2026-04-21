@@ -1,0 +1,13 @@
+id,parent_id,sort_order,name,start,end,type,progress,effort,assignee,note,dependencies,custom_class
+P1,,10,基幹刷新PJ,2026-04-01,2026-09-25,task,100,0,PM,親タスクは子タスクから期間を自動計算します,,color-slate
+T1,P1,10,キックオフ,2026-04-01,2026-04-02,task,100,2,PM,体制確定,,color-blue
+T2,P1,20,要件定義,2026-04-03,2026-04-18,task,100,12,業務チーム,現行業務整理,T1,color-green
+M1,P1,30,要件確定,2026-04-21,2026-04-21,milestone,100,0,PM,要件確定,T2,color-slate
+T3,P1,40,基本設計,2026-04-22,2026-05-16,task,80,18,設計チーム,外部IF設計,M1,color-purple
+T4,P1,50,詳細設計,2026-05-20,2026-06-13,task,45,20,設計チーム,画面・バッチ設計,T3,color-violet
+T5,P1,60,開発,2026-06-16,2026-08-14,task,20,45,開発チーム,API・画面開発,T4,color-teal
+M4,P1,70,リリース,2026-09-25,2026-09-25,milestone,0,0,PM,本番リリース,T5,color-red
+P100,,10,案件A,2026-04-02,2026-04-21,task,100,0,山田,親タスクの期間自動計算を確認できます,,color-green
+B1,P100,10,現状整理,2026-04-02,2026-04-09,task,90,6,山田,現行確認,,color-green
+B2,P100,20,移行設計,2026-04-10,2026-04-18,task,55,9,佐藤,データ移行方針,B1,color-purple
+BM1,P100,30,設計承認,2026-04-21,2026-04-21,milestone,0,0,部門長,承認待ち,B2,color-slate
