@@ -86,8 +86,7 @@ export class TaskExcelRoundTripService {
     context: ImportedExcelRoundTripContext,
     rows: readonly ExcelRoundTripTaskRow[],
   ): Promise<ArrayBuffer> {
-    const exceljs = await import('exceljs');
-    const workbook = new exceljs.Workbook();
+    const workbook = this.createExcelWorkbook(await import('exceljs'));
     await workbook.xlsx.load(context.originalWorkbookBuffer);
 
     const worksheet = workbook.getWorksheet(context.taskSheetName);
@@ -541,6 +540,23 @@ export class TaskExcelRoundTripService {
     }
 
     return new Date(`${normalizedValue}T00:00:00`);
+  }
+
+  /**
+   * 実行環境差異を吸収しながら ExcelJS の Workbook インスタンスを生成します。
+   *
+   * 本番ビルド後の Tauri 実行時は dynamic import の解決結果が default 配下へ入る場合があるため、
+   * default / namespace の両方を許容します。
+   *
+   * @param exceljsModule dynamic import で読み込んだ ExcelJS モジュール
+   * @returns Workbook インスタンス
+   */
+  private createExcelWorkbook(exceljsModule: typeof import('exceljs') | { readonly default?: typeof import('exceljs') }): import('exceljs').Workbook {
+    const normalizedExceljs = ('default' in exceljsModule && exceljsModule.default
+      ? exceljsModule.default
+      : exceljsModule) as typeof import('exceljs');
+    const WorkbookConstructor = normalizedExceljs.Workbook as unknown as new () => import('exceljs').Workbook;
+    return new WorkbookConstructor();
   }
 
   /**

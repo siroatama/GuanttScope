@@ -100,8 +100,7 @@ export class TaskExcelExportService {
    * @returns xlsx バッファ
    */
   public async buildWorkbookBuffer(workbookDefinition: TaskExcelWorkbookDefinition): Promise<ArrayBuffer> {
-    const exceljs = await import('exceljs');
-    const workbook = new exceljs.Workbook();
+    const workbook = this.createExcelWorkbook(await import('exceljs'));
     const worksheets = workbookDefinition.sheets && workbookDefinition.sheets.length > 0
       ? workbookDefinition.sheets
       : [workbookDefinition];
@@ -138,6 +137,23 @@ export class TaskExcelExportService {
 
     const workbookBinary: unknown = await workbook.xlsx.writeBuffer();
     return this.normalizeWorkbookBuffer(workbookBinary);
+  }
+
+  /**
+   * 実行環境差異を吸収しながら ExcelJS の Workbook インスタンスを生成します。
+   *
+   * 本番ビルド後の Tauri 実行時は dynamic import の解決結果が default 配下へ入る場合があるため、
+   * default / namespace の両方を許容します。
+   *
+   * @param exceljsModule dynamic import で読み込んだ ExcelJS モジュール
+   * @returns Workbook インスタンス
+   */
+  private createExcelWorkbook(exceljsModule: typeof import('exceljs') | { readonly default?: typeof import('exceljs') }): import('exceljs').Workbook {
+    const normalizedExceljs = ('default' in exceljsModule && exceljsModule.default
+      ? exceljsModule.default
+      : exceljsModule) as typeof import('exceljs');
+    const WorkbookConstructor = normalizedExceljs.Workbook as unknown as new () => import('exceljs').Workbook;
+    return new WorkbookConstructor();
   }
 
   /**

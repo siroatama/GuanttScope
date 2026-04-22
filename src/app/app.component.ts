@@ -643,6 +643,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   /** 左側セクション列のヘッダー高さです。 */
   protected readonly syncedSectionHeaderHeight = signal(this.upperHeaderHeight + this.lowerHeaderHeight);
+  protected readonly horizontalScrollbarReservePx = signal(0);
 
   /** 左側セクション列の 1 行あたり高さです。 */
   protected readonly syncedSectionRowHeight = signal(this.taskRowHeight);
@@ -3992,7 +3993,8 @@ private async importViewPresetFile(file: File): Promise<void> {
   /** 左側パネル本体の高さです。 */
   protected readonly leftPanelBodyHeight = computed<number>(() => {
     const fallbackRowHeight = Math.max(this.syncedSectionRowHeight(), this.taskRowHeight);
-    return Math.max(this.leftPanelTaskRows().length * fallbackRowHeight, fallbackRowHeight);
+    const baseHeight = Math.max(this.leftPanelTaskRows().length * fallbackRowHeight, fallbackRowHeight);
+    return baseHeight + this.horizontalScrollbarReservePx();
   });
 
   /**
@@ -12258,7 +12260,11 @@ ${serializedSvg}`;
     const needsHorizontalScrollbar = (containerElement.scrollWidth - containerElement.clientWidth) > 1
       || (hostElement.scrollWidth - hostElement.clientWidth) > 1;
     const scrollbarHeight = needsHorizontalScrollbar ? this.getHorizontalScrollbarThickness() : 0;
-    const adjustedHeight = `${baseHeight + scrollbarHeight}px`;
+    const safeScrollbarReserve = needsHorizontalScrollbar ? Math.max(scrollbarHeight + 4, 18) : 0;
+    const adjustedHeight = `${baseHeight + safeScrollbarReserve}px`;
+
+    hostElement.style.setProperty('--gantt-scrollbar-reserve', `${safeScrollbarReserve}px`);
+    this.horizontalScrollbarReservePx.set(safeScrollbarReserve);
 
     // CSS 側で gantt-container に height:auto !important を与えているため、
     // ここでも !important 付きで高さを上書きしないと、空セクション追加後に

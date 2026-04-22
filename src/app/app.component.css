@@ -1178,12 +1178,16 @@
 
 
 .gantt-host {
+  --gantt-scrollbar-reserve: 0px;
   position: relative;
   z-index: 1;
   min-width: 0;
   flex: 1 1 auto;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-gutter: stable both-edges;
+  box-sizing: border-box;
+  padding-bottom: var(--gantt-scrollbar-reserve);
   background: #ffffff;
   height: 100%;
 }
@@ -1196,6 +1200,8 @@
   width: max-content;
   min-width: 100%;
   height: auto !important;
+  min-height: calc(100% - var(--gantt-scrollbar-reserve));
+  padding-bottom: 2px;
   overflow: visible !important;
 }
 
